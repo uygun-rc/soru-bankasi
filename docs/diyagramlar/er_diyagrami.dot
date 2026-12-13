@@ -1,0 +1,64 @@
+digraph ER {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.5, ranksep=0.9, dpi=200, bgcolor="white"];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444", arrowhead=crow, arrowtail=tee, dir=both];
+
+  subgraph cluster_banka { label="Soru bankası"; fontsize=12; style=rounded; color="#7a9cc6";
+  dersler [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbe7f5"><b>dersler</b></td></tr>
+    <tr><td align="left" port="id"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left">ad TEXT UNIQUE</td></tr></table>>];
+  konular [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbe7f5"><b>konular</b></td></tr>
+    <tr><td align="left" port="id"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left" port="fk">ders_id INTEGER FK</td></tr>
+    <tr><td align="left">ad TEXT</td></tr></table>>];
+  sorular [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbe7f5"><b>sorular</b></td></tr>
+    <tr><td align="left" port="id"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left" port="fk">konu_id INTEGER FK</td></tr>
+    <tr><td align="left">metin TEXT</td></tr>
+    <tr><td align="left">zorluk TEXT (kolay/orta/zor)</td></tr>
+    <tr><td align="left">olusturma_tarihi TEXT</td></tr>
+    <tr><td align="left">guncelleme_tarihi TEXT</td></tr></table>>];
+  secenekler [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbe7f5"><b>secenekler</b></td></tr>
+    <tr><td align="left"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left" port="fk">soru_id INTEGER FK</td></tr>
+    <tr><td align="left">harf TEXT (A–E)</td></tr>
+    <tr><td align="left">metin TEXT</td></tr>
+    <tr><td align="left">dogru_mu INTEGER (0/1)</td></tr></table>>];
+  }
+
+  subgraph cluster_sinav { label="Sınavlar (anlık kopya)"; fontsize=12; style=rounded; color="#c69a5a";
+  sinavlar [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#f6e6cc"><b>sinavlar</b></td></tr>
+    <tr><td align="left" port="id"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left">baslik TEXT</td></tr>
+    <tr><td align="left">ders_adi TEXT</td></tr>
+    <tr><td align="left">olusturma_tarihi TEXT</td></tr></table>>];
+  sinav_sorulari [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#f6e6cc"><b>sinav_sorulari</b></td></tr>
+    <tr><td align="left" port="id"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left" port="fk">sinav_id INTEGER FK</td></tr>
+    <tr><td align="left">sira INTEGER</td></tr>
+    <tr><td align="left" port="kaynak">kaynak_soru_id INTEGER FK (NULL olabilir)</td></tr>
+    <tr><td align="left">metin TEXT</td></tr>
+    <tr><td align="left">zorluk TEXT</td></tr>
+    <tr><td align="left">konu_adi TEXT</td></tr></table>>];
+  sinav_secenekleri [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#f6e6cc"><b>sinav_secenekleri</b></td></tr>
+    <tr><td align="left"><u>id</u> INTEGER PK</td></tr>
+    <tr><td align="left" port="fk">sinav_soru_id INTEGER FK</td></tr>
+    <tr><td align="left">harf TEXT</td></tr>
+    <tr><td align="left">metin TEXT</td></tr>
+    <tr><td align="left">dogru_mu INTEGER (0/1)</td></tr></table>>];
+  }
+
+  dersler:id -> konular:fk [label="1 : N"];
+  konular:id -> sorular:fk [label="1 : N"];
+  sorular:id -> secenekler:fk [label="1 : N  (CASCADE)"];
+  sinavlar:id -> sinav_sorulari:fk [label="1 : N  (CASCADE)"];
+  sinav_sorulari:id -> sinav_secenekleri:fk [label="1 : N  (CASCADE)"];
+  sorular:id -> sinav_sorulari:kaynak [label="0..1 : N  (SET NULL)", style=dashed, arrowtail=odot];
+}

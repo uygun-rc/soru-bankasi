@@ -11,3 +11,4 @@ Her kayıtta: tarih, kullanılan araç, hangi iş için kullanıldığı, çıkt
 | 13.12.2026 | Claude | requirements.txt dosyasının UTF-16 kodlamasından UTF-8 kodlamasına çevrilmesi | Değişiklik incelenip commit edildi |
 | 13.12.2026 | Claude | Literatür taraması: kaynak arama, içerik doğrulama, kaynak notları ve APA 7 taslağı (docs/literatur_notlari.md, docs/kaynakca_apa7.md) | Rapor paragrafları bu notlardan kendi cümlelerimle yazılacak |
 | 13.12.2026 | Claude | Bölüm 1 notları, işlevsel ve işlevsel olmayan gereksinim tabloları, Use Case listesi ve teknoloji gerekçesi notları (docs/bolum1_notlari.md, docs/gereksinimler.md) | Notlar incelenecek, rapor metni kendi cümlelerimle yazılacak |
+| 13.12.2026 | Claude | Veritabanı modülü: schema.sql, db.py, app.py güncellemesi, 10 kısıt testi (tests/test_veritabani.py) ve ER diyagramı | Kodun satır satır açıklaması incelendi, testler kendi bilgisayarımda çalıştırıldı |
