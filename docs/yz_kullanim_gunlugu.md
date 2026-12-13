@@ -18,3 +18,4 @@ Her kayıtta: tarih, kullanılan araç, hangi iş için kullanıldığı, çıkt
 | 13.12.2026 | Claude | Test verisi yükleyici (ornek_veri.py): 2 ders, 4 konu, 37 test sorusu | Soruların doğruluğu tarafımdan kontrol edilecek; raporda test verisi olduğu belirtilecek |
 | 13.12.2026 | Claude | Sistem mimarisi, Use Case, sınav akış şeması ve arayüz taslağı diyagramlarının çizimi (Graphviz/SVG); ekran görüntülerinin kırpılması | Diyagramlar sistemin gerçek yapısıyla karşılaştırıldı |
 | 13.12.2026 | Claude | Ara rapor Word şablonu (docs/AraRapor_taslak.docx): biçim, kapak, başlıklar, şekiller, tablolar, kaynakça; paragraf yerlerinde yalnızca yönergeler | Paragraflar tarafımdan yazılacak |
+| 13.12.2026 | Claude | Rapordaki mekanik düzeltmeler: Naik vd. sayfa aralığı (192–194), tekrar eden alt hedefler, db.py katman ifadesi, Şekil 2 senaryo adı, talimat cümlelerinin silinmesi, anahtar kelimeler, paragraf biçimi (1,5 satır, iki yana yaslı) | Paragrafların dili değiştirilmedi |
