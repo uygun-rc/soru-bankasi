@@ -17,3 +17,4 @@ Her kayıtta: tarih, kullanılan araç, hangi iş için kullanıldığı, çıkt
 | 13.12.2026 | Claude | Algoritma testleri (tests/test_sinav_olusturucu.py), sözde kod; sınav oluşturma, önizleme ve cevap anahtarı sayfaları (app.py, templates/sinav/, main.js) | sinav_olusturucu.py tarafımdan yazıldı [kendi kullanımını buraya dürüstçe yaz] |
 | 13.12.2026 | Claude | Test verisi yükleyici (ornek_veri.py): 2 ders, 4 konu, 37 test sorusu | Soruların doğruluğu tarafımdan kontrol edilecek; raporda test verisi olduğu belirtilecek |
 | 13.12.2026 | Claude | Sistem mimarisi, Use Case, sınav akış şeması ve arayüz taslağı diyagramlarının çizimi (Graphviz/SVG); ekran görüntülerinin kırpılması | Diyagramlar sistemin gerçek yapısıyla karşılaştırıldı |
+| 13.12.2026 | Claude | Ara rapor Word şablonu (docs/AraRapor_taslak.docx): biçim, kapak, başlıklar, şekiller, tablolar, kaynakça; paragraf yerlerinde yalnızca yönergeler | Paragraflar tarafımdan yazılacak |
