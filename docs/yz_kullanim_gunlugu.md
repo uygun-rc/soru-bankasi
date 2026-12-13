@@ -8,3 +8,5 @@ Her kayıtta: tarih, kullanılan araç, hangi iş için kullanıldığı, çıkt
 | 13.12.2026 | Claude | Teknoloji alternatiflerinin karşılaştırılması ve proje planı taslağı | Plan incelendi; diyagram listesi, geçmiş sınav tutarlılığı ve kapsam öncelikleri tarafımdan düzenlendi |
 | 13.12.2026 | Claude | Ders formatı PDF'inin şartlarının plana uyarlanması | Şartlar tek tek kontrol edildi |
 | 13.12.2026 | Claude | Proje klasörü ve başlangıç dosyalarının (app.py test sayfası, .gitignore, README.md) oluşturulması | Dosyalar ve satır satır açıklamaları incelendi |
+| 13.12.2026 | Claude | requirements.txt dosyasının UTF-16 kodlamasından UTF-8 kodlamasına çevrilmesi | Değişiklik incelenip commit edildi |
+| 13.12.2026 | Claude | Literatür taraması: kaynak arama, içerik doğrulama, kaynak notları ve APA 7 taslağı (docs/literatur_notlari.md, docs/kaynakca_apa7.md) | Rapor paragrafları bu notlardan kendi cümlelerimle yazılacak |
