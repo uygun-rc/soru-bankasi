@@ -44,3 +44,8 @@ th { background: #eef2f6; }
 .soluk { color: #6b7785; font-weight: normal; }
 .etiket { padding: 2px 8px; border-radius: 10px; font-size: 13px; }
 .etiket.kolay { background: #e3f4e8; } .etiket.orta { background: #fff3d6; } .etiket.zor { background: #fde8e8; }
+
+.islemler { white-space: nowrap; }
+.islemler form { display: inline; margin-left: 10px; }
+.baglanti-dugme { background: none; border: 0; padding: 0; color: #b42318; font: inherit; cursor: pointer; text-decoration: underline; }
+.islemler a { color: #1e5fa8; }

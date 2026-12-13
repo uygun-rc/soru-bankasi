@@ -13,3 +13,4 @@ Her kayıtta: tarih, kullanılan araç, hangi iş için kullanıldığı, çıkt
 | 13.12.2026 | Claude | Bölüm 1 notları, işlevsel ve işlevsel olmayan gereksinim tabloları, Use Case listesi ve teknoloji gerekçesi notları (docs/bolum1_notlari.md, docs/gereksinimler.md) | Notlar incelenecek, rapor metni kendi cümlelerimle yazılacak |
 | 13.12.2026 | Claude | Veritabanı modülü: schema.sql, db.py, app.py güncellemesi, 10 kısıt testi (tests/test_veritabani.py) ve ER diyagramı | Kodun satır satır açıklaması incelendi, testler kendi bilgisayarımda çalıştırıldı |
 | 13.12.2026 | Claude | Ders/konu ekleme, soru ekleme ve listeleme modülü (app.py route ve doğrulama fonksiyonu, templates/, static/css/style.css) | Kod açıklamalarıyla incelendi, tarayıcıda test edildi |
+| 13.12.2026 | Claude | Soru düzenleme ve silme (app.py), silme onayı (static/js/main.js), liste ve form şablonu güncellemeleri | Kod açıklamalarıyla incelendi, tarayıcıda test edildi |

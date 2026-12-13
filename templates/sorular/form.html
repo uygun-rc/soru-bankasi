@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block baslik %}Soru ekle{% endblock %}
+{% block baslik %}{{ baslik }}{% endblock %}
 {% block icerik %}
-<h1>Soru ekle</h1>
+<h1>{{ baslik }}</h1>
 {% if not konular %}
   <div class="mesaj hata">Soru eklemeden önce <a href="{{ url_for('dersler') }}">en az bir ders ve konu</a> eklemelisiniz.</div>
 {% endif %}

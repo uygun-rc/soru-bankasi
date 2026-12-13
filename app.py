@@ -1,7 +1,7 @@
 import os
 import sqlite3
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 import db
 
@@ -151,8 +151,67 @@ def soru_ekle():
             except sqlite3.IntegrityError:
                 vt.rollback()
                 hatalar.append("Soru kaydedilemedi: seçilen konu geçersiz olabilir.")
-    return render_template("sorular/form.html", veri=veri, hatalar=hatalar,
+    return render_template("sorular/form.html", veri=veri, hatalar=hatalar, baslik="Soru ekle",
                            konular=konu_secenekleri(), zorluklar=ZORLUKLAR, harfler=HARFLER)
+
+
+def soruyu_getir(soru_id):
+    """Soruyu şıklarıyla birlikte form verisi biçiminde döndürür. Yoksa 404 verir."""
+    vt = db.get_db()
+    soru = vt.execute("SELECT * FROM sorular WHERE id = ?", (soru_id,)).fetchone()
+    if soru is None:
+        abort(404)
+    veri = {"konu_id": soru["konu_id"], "zorluk": soru["zorluk"], "metin": soru["metin"],
+            "dogru": "", "secenekler": {h: "" for h in HARFLER}}
+    for sik in vt.execute("SELECT harf, metin, dogru_mu FROM secenekler WHERE soru_id = ?", (soru_id,)):
+        veri["secenekler"][sik["harf"]] = sik["metin"]
+        if sik["dogru_mu"]:
+            veri["dogru"] = sik["harf"]
+    return veri
+
+
+@app.route("/sorular/<int:soru_id>/duzenle", methods=["GET", "POST"])
+def soru_duzenle(soru_id):
+    veri, hatalar = soruyu_getir(soru_id), []
+    if request.method == "POST":
+        veri, hatalar = soru_formunu_dogrula(request.form)
+        if not hatalar:
+            vt = db.get_db()
+            try:
+                vt.execute("""UPDATE sorular
+                              SET konu_id = ?, metin = ?, zorluk = ?,
+                                  guncelleme_tarihi = datetime('now', 'localtime')
+                              WHERE id = ?""",
+                           (veri["konu_id"], veri["metin"], veri["zorluk"], soru_id))
+                # Şıkları silip yeniden yazmak, hangi şıkkın değiştiğini tek tek izlemekten daha basit.
+                vt.execute("DELETE FROM secenekler WHERE soru_id = ?", (soru_id,))
+                for harf, metin in veri["secenekler"].items():
+                    if metin:
+                        vt.execute(
+                            "INSERT INTO secenekler (soru_id, harf, metin, dogru_mu) VALUES (?, ?, ?, ?)",
+                            (soru_id, harf, metin, 1 if harf == veri["dogru"] else 0))
+                vt.commit()
+                flash(f"{soru_id} numaralı soru güncellendi.", "basari")
+                return redirect(url_for("soru_listesi"))
+            except sqlite3.IntegrityError:
+                vt.rollback()
+                hatalar.append("Soru güncellenemedi: seçilen konu geçersiz olabilir.")
+    return render_template("sorular/form.html", veri=veri, hatalar=hatalar,
+                           baslik=f"Soruyu düzenle (No {soru_id})",
+                           konular=konu_secenekleri(), zorluklar=ZORLUKLAR, harfler=HARFLER)
+
+
+@app.route("/sorular/<int:soru_id>/sil", methods=["POST"])
+def soru_sil(soru_id):
+    vt = db.get_db()
+    imlec = vt.execute("DELETE FROM sorular WHERE id = ?", (soru_id,))
+    vt.commit()
+    if imlec.rowcount == 0:
+        flash("Silinecek soru bulunamadı.", "hata")
+    else:
+        # Şıklar CASCADE ile silinir; geçmiş sınavlardaki kopyalar SET NULL sayesinde korunur.
+        flash(f"{soru_id} numaralı soru silindi. Bu soruyu içeren eski sınavlar değişmedi.", "basari")
+    return redirect(url_for("soru_listesi"))
 
 
 if __name__ == "__main__":
