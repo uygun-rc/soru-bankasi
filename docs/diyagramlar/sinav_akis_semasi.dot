@@ -1,0 +1,37 @@
+digraph Akis {
+  graph [rankdir=TB, fontname="DejaVu Sans", dpi=200, nodesep=0.45, ranksep=0.32, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#e3eef9", color="#5b6b7c"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+
+  bas   [label="Başla", shape=ellipse, fillcolor="#d5ecd9"];
+  al    [label="Form verilerini al\n(başlık, ders, konular, kolay/orta/zor sayıları)"];
+  d1    [label="Başlık ve ders\ngeçerli mi?", shape=diamond, fillcolor="#fff3d6"];
+  aday  [label="Seçilen ders/konulardaki uygun soruları\nzorluğa göre grupla (adaylar)"];
+  d2    [label="Negatif sayı var mı\nveya toplam = 0 mı?", shape=diamond, fillcolor="#fff3d6"];
+  kontrol [label="Her zorluk için\nistenen ile mevcut sayıyı karşılaştır,\neksikleri listele"];
+  d3    [label="Eksik var mı?", shape=diamond, fillcolor="#fff3d6"];
+  sec   [label="Her zorluktan istenen sayıda\ntekrarsız rastgele seçim\n(random.sample)"];
+  d4    [label="Seçilen listede\ntekrar var mı?", shape=diamond, fillcolor="#fff3d6"];
+  kar   [label="Soruların sırasını karıştır\n(random.shuffle)"];
+  kayit [label="Sınavı, soruların ve şıkların\nkopyalarını kaydet (tek commit)"];
+  goster[label="Sınav önizlemesini göster"];
+  hata  [label="Hata mesajını göster\n(sınav oluşturulmaz)", fillcolor="#fde8e8"];
+  uyari [label="Yetersiz soru uyarısı:\nher eksik seviye için\nistenen / mevcut sayı", fillcolor="#fde8e8"];
+  son   [label="Bitir", shape=ellipse, fillcolor="#d5ecd9"];
+
+  bas -> al -> d1;
+  d1 -> aday [label="Evet"];
+  d1 -> hata [label="Hayır"];
+  aday -> d2;
+  d2 -> hata [label="Evet"];
+  d2 -> kontrol [label="Hayır"];
+  kontrol -> d3;
+  d3 -> uyari [label="Evet"];
+  d3 -> sec [label="Hayır"];
+  sec -> d4;
+  d4 -> hata [label="Evet"];
+  d4 -> kar [label="Hayır"];
+  kar -> kayit -> goster -> son;
+  hata -> son; uyari -> son;
+  {rank=same; d3; uyari}
+}

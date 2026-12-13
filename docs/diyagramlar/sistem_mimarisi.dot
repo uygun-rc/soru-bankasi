@@ -1,0 +1,25 @@
+digraph Mimari {
+  graph [rankdir=TB, fontname="DejaVu Sans", dpi=200, nodesep=0.4, ranksep=0.55, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", color="#5b6b7c"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+
+  subgraph cluster_istemci { label="1. Sunum katmanı (istemci)"; fontsize=12; style="rounded"; color="#7a9cc6";
+    tarayici [label="Web tarayıcısı\nHTML · CSS · JavaScript (main.js)", fillcolor="#dbe7f5"];
+  }
+  subgraph cluster_uygulama { label="2. Uygulama katmanı (Python · Flask)"; fontsize=12; style="rounded"; color="#6aa37a";
+    rotalar  [label="app.py\nRoute'lar (istek → yanıt)\nForm doğrulama", fillcolor="#e3f4e8"];
+    sablon   [label="templates/\nJinja2 şablonları", fillcolor="#e3f4e8"];
+    algoritma[label="sinav_olusturucu.py\nRastgele, tekrarsız soru seçimi", fillcolor="#fff3d6"];
+    dbmodul  [label="db.py\nBağlantı · PRAGMA foreign_keys\nParametreli SQL", fillcolor="#e3f4e8"];
+  }
+  subgraph cluster_veri { label="3. Veri katmanı"; fontsize=12; style="rounded"; color="#c69a5a";
+    sqlite [label="SQLite\ninstance/soru_bankasi.db\n7 tablo (soru bankası + sınav kopyaları)", shape=cylinder, fillcolor="#f6e6cc"];
+  }
+
+  tarayici -> rotalar [label="HTTP istek (GET/POST)  /  HTML yanıt", dir=both];
+  rotalar -> sablon   [label="render_template"];
+  rotalar -> algoritma [label="sorulari_sec(adaylar, istenen)"];
+  rotalar -> dbmodul  [label="get_db()"];
+  dbmodul -> sqlite   [label="sqlite3 (SQL)", dir=both];
+  {rank=same; sablon; algoritma; dbmodul}
+}
