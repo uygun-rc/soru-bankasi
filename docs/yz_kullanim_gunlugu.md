@@ -15,3 +15,4 @@ Her kayıtta: tarih, kullanılan araç, hangi iş için kullanıldığı, çıkt
 | 13.12.2026 | Claude | Ders/konu ekleme, soru ekleme ve listeleme modülü (app.py route ve doğrulama fonksiyonu, templates/, static/css/style.css) | Kod açıklamalarıyla incelendi, tarayıcıda test edildi |
 | 13.12.2026 | Claude | Soru düzenleme ve silme (app.py), silme onayı (static/js/main.js), liste ve form şablonu güncellemeleri | Kod açıklamalarıyla incelendi, tarayıcıda test edildi |
 | 13.12.2026 | Claude | Algoritma testleri (tests/test_sinav_olusturucu.py), sözde kod; sınav oluşturma, önizleme ve cevap anahtarı sayfaları (app.py, templates/sinav/, main.js) | sinav_olusturucu.py tarafımdan yazıldı [kendi kullanımını buraya dürüstçe yaz] |
+| 13.12.2026 | Claude | Test verisi yükleyici (ornek_veri.py): 2 ders, 4 konu, 37 test sorusu | Soruların doğruluğu tarafımdan kontrol edilecek; raporda test verisi olduğu belirtilecek |
