@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block baslik %}{{ sinav.baslik }}{% endblock %}
+{% block icerik %}
+<div class="arac-cubugu yazdirma-gizle">
+  <a class="dugme" href="{{ url_for('cevap_anahtari', sinav_id=sinav.id) }}">Cevap anahtarı</a>
+  <a class="dugme ikincil" href="{{ url_for('sinav_olustur') }}">Yeni sınav</a>
+</div>
+<div class="kagit">
+  <h1>{{ sinav.baslik }}</h1>
+  <p class="soluk">Ders: {{ sinav.ders_adi }} · {{ sorular|length }} soru · Oluşturulma: {{ sinav.olusturma_tarihi }}</p>
+  <ol class="sinav-sorulari">
+    {% for oge in sorular %}
+      <li>
+        <p>{{ oge.soru.metin }}</p>
+        <ul class="siklar">
+          {% for sik in oge.secenekler %}<li><strong>{{ sik.harf }})</strong> {{ sik.metin }}</li>{% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block baslik %}Sınav oluştur{% endblock %}
+{% block icerik %}
+<h1>Rastgele sınav oluştur</h1>
+{% if hatalar %}
+  <div class="mesaj hata"><ul>{% for h in hatalar %}<li>{{ h }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<form method="post" class="kutu" id="sinav-formu">
+  <label>Sınav başlığı
+    <input name="baslik" required maxlength="150" value="{{ form.get('baslik', '') }}">
+  </label>
+  <label>Ders
+    <select name="ders_id" id="ders-secimi" required>
+      <option value="">Seçiniz</option>
+      {% for d in dersler %}
+        <option value="{{ d.id }}" {% if form.get('ders_id')|int == d.id %}selected{% endif %}>{{ d.ad }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <fieldset>
+    <legend>Konular (hiçbiri seçilmezse dersin tüm konuları kullanılır)</legend>
+    {% for k in konular %}
+      <label class="onay konu" data-ders="{{ k.ders_id }}">
+        <input type="checkbox" name="konu_id" value="{{ k.id }}"
+               {% if k.id|string in form.getlist('konu_id') %}checked{% endif %}> {{ k.ad }}
+      </label>
+    {% endfor %}
+    <p class="soluk" id="konu-yok">Önce bir ders seçin.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Zorluk dağılımı</legend>
+    <div class="uc-sutun">
+      {% for z in zorluklar %}
+        <label>{{ z|capitalize }}
+          <input type="number" name="{{ z }}" min="0" max="200" value="{{ form.get(z, 0) }}" class="zorluk-sayisi">
+        </label>
+      {% endfor %}
+    </div>
+    <p><strong>Toplam soru sayısı: <span id="toplam">0</span></strong></p>
+  </fieldset>
+
+  <button class="dugme">Sınavı oluştur</button>
+</form>
+{% endblock %}

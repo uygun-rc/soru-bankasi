@@ -49,3 +49,20 @@ th { background: #eef2f6; }
 .islemler form { display: inline; margin-left: 10px; }
 .baglanti-dugme { background: none; border: 0; padding: 0; color: #b42318; font: inherit; cursor: pointer; text-decoration: underline; }
 .islemler a { color: #1e5fa8; }
+
+.uc-sutun { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+label.onay { display: inline-flex; align-items: center; gap: 6px; font-weight: normal; margin-right: 16px; }
+label.onay input { width: auto; margin: 0; }
+.arac-cubugu { margin-bottom: 14px; }
+.kagit { background: #fff; border: 1px solid #d9dee4; border-radius: 6px; padding: 28px 36px; }
+.sinav-sorulari > li { margin-bottom: 18px; }
+.sinav-sorulari p { margin: 0 0 6px; }
+.siklar { list-style: none; padding-left: 4px; margin: 0; }
+.siklar li { margin-bottom: 3px; }
+.anahtar { max-width: 600px; }
+
+@media print {
+  header, .yazdirma-gizle, .mesaj { display: none; }
+  body { background: #fff; }
+  .kagit { border: 0; padding: 0; }
+}

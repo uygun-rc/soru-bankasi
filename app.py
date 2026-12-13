@@ -4,6 +4,7 @@ import sqlite3
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 import db
+from sinav_olusturucu import YetersizSoruHatasi, sorulari_sec
 
 app = Flask(__name__, instance_relative_config=True)
 app.config["DATABASE"] = os.path.join(app.instance_path, "soru_bankasi.db")
@@ -212,6 +213,106 @@ def soru_sil(soru_id):
         # Şıklar CASCADE ile silinir; geçmiş sınavlardaki kopyalar SET NULL sayesinde korunur.
         flash(f"{soru_id} numaralı soru silindi. Bu soruyu içeren eski sınavlar değişmedi.", "basari")
     return redirect(url_for("soru_listesi"))
+
+
+# ---------- Sınav oluşturma ----------
+
+@app.route("/sinav/olustur", methods=["GET", "POST"])
+def sinav_olustur():
+    vt = db.get_db()
+    form, hatalar = request.form, []
+
+    if request.method == "POST":
+        baslik = form.get("baslik", "").strip()
+        ders_id = form.get("ders_id", type=int)
+        konu_idler = form.getlist("konu_id", type=int)
+        istenen = {z: form.get(z, 0, type=int) for z in ZORLUKLAR}
+
+        if not baslik:
+            hatalar.append("Sınav başlığı boş bırakılamaz.")
+        ders = vt.execute("SELECT * FROM dersler WHERE id = ?", (ders_id,)).fetchone()
+        if ders is None:
+            hatalar.append("Bir ders seçmelisiniz.")
+
+        if not hatalar:
+            # 1) Aday soruları zorluğa göre grupla (yalnızca doğru şıkkı olan sorular).
+            sorgu = """SELECT s.id, s.zorluk FROM sorular s
+                       JOIN konular k ON k.id = s.konu_id
+                       WHERE k.ders_id = ?
+                         AND EXISTS (SELECT 1 FROM secenekler WHERE soru_id = s.id AND dogru_mu = 1)"""
+            parametreler = [ders_id]
+            if konu_idler:
+                sorgu += f" AND k.id IN ({', '.join('?' * len(konu_idler))})"
+                parametreler += konu_idler
+            adaylar = {z: [] for z in ZORLUKLAR}
+            for satir in vt.execute(sorgu, parametreler):
+                adaylar[satir["zorluk"]].append(satir["id"])
+
+            # 2) Rastgele seçim (sinav_olusturucu.py).
+            try:
+                secilen = sorulari_sec(adaylar, istenen)
+            except YetersizSoruHatasi as hata:
+                hatalar.append("Yeterli soru yok, sınav oluşturulmadı:")
+                for zorluk, iste, mevcut in hata.eksikler:
+                    hatalar.append(f"{zorluk.capitalize()}: {iste} soru istendi, "
+                                   f"uygun soru sayısı {mevcut}.")
+            except ValueError as hata:
+                hatalar.append(str(hata))
+
+        if not hatalar:
+            # 3) Anlık kopya: seçilen soruları ve şıklarını sınav tablolarına kopyala.
+            try:
+                sinav_id = vt.execute("INSERT INTO sinavlar (baslik, ders_adi) VALUES (?, ?)",
+                                      (baslik, ders["ad"])).lastrowid
+                for sira, soru_id in enumerate(secilen, start=1):
+                    soru = vt.execute("""SELECT s.metin, s.zorluk, k.ad AS konu_adi
+                                         FROM sorular s JOIN konular k ON k.id = s.konu_id
+                                         WHERE s.id = ?""", (soru_id,)).fetchone()
+                    sinav_soru_id = vt.execute(
+                        """INSERT INTO sinav_sorulari
+                           (sinav_id, sira, kaynak_soru_id, metin, zorluk, konu_adi)
+                           VALUES (?, ?, ?, ?, ?, ?)""",
+                        (sinav_id, sira, soru_id, soru["metin"], soru["zorluk"], soru["konu_adi"])).lastrowid
+                    vt.execute("""INSERT INTO sinav_secenekleri (sinav_soru_id, harf, metin, dogru_mu)
+                                  SELECT ?, harf, metin, dogru_mu FROM secenekler
+                                  WHERE soru_id = ?""", (sinav_soru_id, soru_id))
+                vt.commit()
+                flash(f"'{baslik}' sınavı {len(secilen)} soruyla oluşturuldu.", "basari")
+                return redirect(url_for("sinav_onizleme", sinav_id=sinav_id))
+            except sqlite3.IntegrityError:
+                vt.rollback()
+                hatalar.append("Sınav kaydedilemedi (aynı soru iki kez seçilmiş olabilir).")
+
+    dersler = vt.execute("SELECT * FROM dersler ORDER BY ad").fetchall()
+    konular = vt.execute("SELECT * FROM konular ORDER BY ad").fetchall()
+    return render_template("sinav/olustur.html", dersler=dersler, konular=konular,
+                           form=form, hatalar=hatalar, zorluklar=ZORLUKLAR)
+
+
+def sinavi_getir(sinav_id):
+    """Sınavı, sorularını ve şıklarını yalnızca KOPYA tablolardan okur."""
+    vt = db.get_db()
+    sinav = vt.execute("SELECT * FROM sinavlar WHERE id = ?", (sinav_id,)).fetchone()
+    if sinav is None:
+        abort(404)
+    sorular = []
+    for soru in vt.execute("SELECT * FROM sinav_sorulari WHERE sinav_id = ? ORDER BY sira", (sinav_id,)):
+        secenekler = vt.execute("SELECT * FROM sinav_secenekleri WHERE sinav_soru_id = ? ORDER BY harf",
+                                (soru["id"],)).fetchall()
+        sorular.append({"soru": soru, "secenekler": secenekler})
+    return sinav, sorular
+
+
+@app.route("/sinav/<int:sinav_id>")
+def sinav_onizleme(sinav_id):
+    sinav, sorular = sinavi_getir(sinav_id)
+    return render_template("sinav/onizleme.html", sinav=sinav, sorular=sorular)
+
+
+@app.route("/sinav/<int:sinav_id>/cevap-anahtari")
+def cevap_anahtari(sinav_id):
+    sinav, sorular = sinavi_getir(sinav_id)
+    return render_template("sinav/cevap_anahtari.html", sinav=sinav, sorular=sorular)
 
 
 if __name__ == "__main__":
