@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block baslik %}Sorular{% endblock %}
+{% block icerik %}
+<h1>Sorular</h1>
+<form method="get" class="filtre">
+  <select name="ders_id">
+    <option value="">Tüm dersler</option>
+    {% for d in dersler %}
+      <option value="{{ d.id }}" {% if d.id == secili_ders %}selected{% endif %}>{{ d.ad }}</option>
+    {% endfor %}
+  </select>
+  <select name="zorluk">
+    <option value="">Tüm zorluklar</option>
+    {% for z in zorluklar %}
+      <option value="{{ z }}" {% if z == secili_zorluk %}selected{% endif %}>{{ z|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <button class="dugme ikincil">Filtrele</button>
+  <a class="dugme" href="{{ url_for('soru_ekle') }}">Yeni soru</a>
+</form>
+
+<p class="soluk">{{ sorular|length }} soru listeleniyor.</p>
+<table>
+  <thead><tr><th>No</th><th>Ders / Konu</th><th>Soru</th><th>Zorluk</th><th>Doğru</th></tr></thead>
+  <tbody>
+    {% for s in sorular %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.ders_adi }}<br><span class="soluk">{{ s.konu_adi }}</span></td>
+        <td>{{ s.metin|truncate(120) }}</td>
+        <td><span class="etiket {{ s.zorluk }}">{{ s.zorluk|capitalize }}</span></td>
+        <td>{{ s.dogru }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="soluk">Bu ölçütlere uyan soru yok.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

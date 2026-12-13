@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block baslik %}Ana sayfa{% endblock %}
+{% block icerik %}
+<h1>Soru Bankası ve Rastgele Sınav Oluşturucu</h1>
+<div class="kartlar">
+  <div class="kart"><span class="sayi">{{ toplam }}</span>Toplam soru</div>
+  <div class="kart"><span class="sayi">{{ dagilim['kolay'] }}</span>Kolay</div>
+  <div class="kart"><span class="sayi">{{ dagilim['orta'] }}</span>Orta</div>
+  <div class="kart"><span class="sayi">{{ dagilim['zor'] }}</span>Zor</div>
+  <div class="kart"><span class="sayi">{{ ders_sayisi }}</span>Ders</div>
+</div>
+<p>
+  <a class="dugme" href="{{ url_for('soru_ekle') }}">Yeni soru ekle</a>
+  <a class="dugme ikincil" href="{{ url_for('soru_listesi') }}">Soruları görüntüle</a>
+</p>
+{% endblock %}

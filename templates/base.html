@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>{% block baslik %}Soru Bankası{% endblock %} – Soru Bankası</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="kapsayici ust">
+      <a class="logo" href="{{ url_for('ana_sayfa') }}">Soru Bankası</a>
+      <nav>
+        <a href="{{ url_for('ana_sayfa') }}">Ana sayfa</a>
+        <a href="{{ url_for('dersler') }}">Dersler ve konular</a>
+        <a href="{{ url_for('soru_listesi') }}">Sorular</a>
+        <a href="{{ url_for('soru_ekle') }}">Soru ekle</a>
+      </nav>
+    </div>
+  </header>
+  <main class="kapsayici">
+    {% for kategori, mesaj in get_flashed_messages(with_categories=true) %}
+      <div class="mesaj {{ kategori }}">{{ mesaj }}</div>
+    {% endfor %}
+    {% block icerik %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block baslik %}Soru ekle{% endblock %}
+{% block icerik %}
+<h1>Soru ekle</h1>
+{% if not konular %}
+  <div class="mesaj hata">Soru eklemeden önce <a href="{{ url_for('dersler') }}">en az bir ders ve konu</a> eklemelisiniz.</div>
+{% endif %}
+{% if hatalar %}
+  <div class="mesaj hata"><ul>{% for h in hatalar %}<li>{{ h }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<form method="post" class="kutu">
+  <div class="iki-sutun">
+    <label>Konu
+      <select name="konu_id" required>
+        <option value="">Seçiniz</option>
+        {% for k in konular %}
+          <option value="{{ k.id }}" {% if k.id == veri.konu_id %}selected{% endif %}>{{ k.ders_adi }} – {{ k.ad }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Zorluk
+      <select name="zorluk" required>
+        {% for z in zorluklar %}
+          <option value="{{ z }}" {% if z == veri.zorluk %}selected{% endif %}>{{ z|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label>Soru metni
+    <textarea name="metin" rows="4" required>{{ veri.metin }}</textarea>
+  </label>
+
+  <fieldset>
+    <legend>Şıklar (en az 2; doğru cevabı soldaki daireden seçin)</legend>
+    {% for h in harfler %}
+      <div class="sik">
+        <input type="radio" name="dogru" value="{{ h }}" id="dogru_{{ h }}"
+               {% if veri.dogru == h %}checked{% endif %}>
+        <label for="dogru_{{ h }}" class="harf">{{ h }})</label>
+        <input name="secenek_{{ h }}" value="{{ veri.secenekler[h] if veri.secenekler else '' }}">
+      </div>
+    {% endfor %}
+  </fieldset>
+
+  <button class="dugme">Kaydet</button>
+  <a class="dugme ikincil" href="{{ url_for('soru_listesi') }}">Vazgeç</a>
+</form>
+{% endblock %}

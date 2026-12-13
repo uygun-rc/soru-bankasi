@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block baslik %}Dersler ve konular{% endblock %}
+{% block icerik %}
+<h1>Dersler ve konular</h1>
+<div class="iki-sutun">
+  <form method="post" class="kutu">
+    <h2>Ders ekle</h2>
+    <input type="hidden" name="islem" value="ders">
+    <label>Ders adı <input name="ad" required maxlength="100"></label>
+    <button class="dugme">Ekle</button>
+  </form>
+  <form method="post" class="kutu">
+    <h2>Konu ekle</h2>
+    <input type="hidden" name="islem" value="konu">
+    <label>Ders
+      <select name="ders_id" required>
+        {% for d in dersler %}<option value="{{ d.id }}">{{ d.ad }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Konu adı <input name="ad" required maxlength="100"></label>
+    <button class="dugme" {% if not dersler %}disabled{% endif %}>Ekle</button>
+  </form>
+</div>
+
+{% for d in dersler %}
+  <h2>{{ d.ad }}</h2>
+  <ul>
+    {% for k in konular if k.ders_id == d.id %}
+      <li>{{ k.ad }} <span class="soluk">({{ k.soru_sayisi }} soru)</span></li>
+    {% else %}
+      <li class="soluk">Henüz konu yok.</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="soluk">Henüz ders eklenmedi.</p>
+{% endfor %}
+{% endblock %}
